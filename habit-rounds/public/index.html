@@ -136,7 +136,6 @@ mark { background: linear-gradient(transparent 55%, var(--hi) 55%); color: inher
 .st .bar { height: 5px; background: var(--grid); border-radius: 3px; margin-top: 3px; overflow: hidden; }
 .st .bar i { display: block; height: 100%; background: var(--pen); }
 .st .pc { font-family: var(--hand); font-size: 26px; font-weight: 700; line-height: 1; text-align: right; }
-.st .pc small { display: block; font-family: var(--body); font-size: 11.5px; color: var(--muted); font-weight: 600; }
 .st.me .nm div:first-child { color: var(--pen); }
 
 /* crew */
@@ -174,7 +173,7 @@ mark { background: linear-gradient(transparent 55%, var(--hi) 55%); color: inher
   <div class="who" id="who" role="group" aria-label="Who are you?"></div>
   <div id="notice" class="notice" hidden></div>
   <div id="main"></div>
-  <p class="rules"><b>How it works.</b> Each round runs Monday to Sunday. Everyone picks up to 5 habits and how many days a week to do each. Tap the circle when you've done a habit today, or tap a day (M T W T F S S) to fill in another one. A “count and stay under” habit, like drinks, has a +1 button instead: tap it each time, and it earns its point on Sunday night if your week stayed at or under its max. Your score is the share of your targets you hit, and the highest score on Sunday night wins the round. Hit every target in a round and it counts as completed.</p>
+  <p class="rules"><b>How it works.</b> Each round runs Monday to Sunday. Everyone picks up to 5 habits and how many days a week to do each. Tap the circle when you've done a habit today, or tap a day (M T W T F S S) to fill in another one. A “count and stay under” habit, like drinks, has a +1 button instead: tap it each time, and it earns its point on Sunday night if your week stayed at or under its max. Your score is the share of your targets you hit, and the highest score on Sunday night wins the round.</p>
 </div>
 
 <script type="module">
@@ -255,15 +254,6 @@ window.dispatchEvent(new Event("hrdb-ready"));
   function score(s, wk) {
     const l = listFor(s, wk), target = l.reduce((a, h) => a + pts(h).t, 0), hit = l.reduce((a, h) => a + pts(h).hit, 0);
     return { l, target, hit, pct: target ? Math.round(hit / target * 100) : 0 };
-  }
-  // Finished rounds in which a person hit every one of their targets (100%).
-  function completedRounds() {
-    const c = Object.fromEntries(SLOTS.map(s => [s, 0]));
-    for (const wk of new Set(habits.map(h => h.week))) {
-      if (wk >= thisWeek()) continue;
-      SLOTS.forEach(s => { const x = score(s, wk); if (x.target && x.hit >= x.target) c[s]++; });
-    }
-    return c;
   }
 
   // writes, one at a time per document
@@ -354,13 +344,13 @@ window.dispatchEvent(new Event("hrdb-ready"));
   }
   function standingsHTML() {
     const sc = SLOTS.map(s => ({ s, ...score(s, week) })).sort((a, b) => b.pct - a.pct || b.hit - a.hit);
-    const w = completedRounds(), past = week < thisWeek();
+    const past = week < thisWeek();
     return `<div class="note"><div class="t">${past ? "Final standings" : "Standings"}<small>Week ${isoWeek(week)}</small></div>
       ${sc.map((x, i) => {
         const rank = x.target ? sc.findIndex(o => o.pct === x.pct && o.hit === x.hit) + 1 : "–";
         return `<div class="st${x.s === me ? " me" : ""}"><span class="rk">${rank}</span>
         <div class="nm"><div>${esc(nameOf(x.s))}</div><div class="bar"><i style="width:${x.pct}%"></i></div></div>
-        <div class="pc num">${x.pct}%<small>${w[x.s]} completed</small></div></div>`;
+        <div class="pc num">${x.pct}%</div></div>`;
       }).join("")}</div>`;
   }
 
