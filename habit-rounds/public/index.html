@@ -174,7 +174,7 @@ mark { background: linear-gradient(transparent 55%, var(--hi) 55%); color: inher
   <div class="who" id="who" role="group" aria-label="Who are you?"></div>
   <div id="notice" class="notice" hidden></div>
   <div id="main"></div>
-  <p class="rules"><b>How it works.</b> Each round runs Monday to Sunday. Everyone picks up to 5 habits and how many days a week to do each. Tap the circle when you've done a habit today, or tap a day (M T W T F S S) to fill in another one. A “count and stay under” habit, like drinks, has a +1 button instead: tap it each time, and it earns its point on Sunday night if your week stayed at or under its max. Your score is the share of your targets you hit, and the highest score on Sunday night wins the round.</p>
+  <p class="rules"><b>How it works.</b> Each round runs Monday to Sunday. Everyone picks up to 5 habits and how many days a week to do each. Tap the circle when you've done a habit today, or tap a day (M T W T F S S) to fill in another one. A “count and stay under” habit, like drinks, has a +1 button instead: tap it each time, and it earns its point on Sunday night if your week stayed at or under its max. Your score is the share of your targets you hit, and the highest score on Sunday night wins the round. Hit every target in a round and it counts as completed.</p>
 </div>
 
 <script type="module">
@@ -256,12 +256,12 @@ window.dispatchEvent(new Event("hrdb-ready"));
     const l = listFor(s, wk), target = l.reduce((a, h) => a + pts(h).t, 0), hit = l.reduce((a, h) => a + pts(h).hit, 0);
     return { l, target, hit, pct: target ? Math.round(hit / target * 100) : 0 };
   }
-  // Finished rounds each person took part in (had at least one habit).
+  // Finished rounds in which a person hit every one of their targets (100%).
   function completedRounds() {
     const c = Object.fromEntries(SLOTS.map(s => [s, 0]));
     for (const wk of new Set(habits.map(h => h.week))) {
       if (wk >= thisWeek()) continue;
-      SLOTS.forEach(s => { if (listFor(s, wk).length) c[s]++; });
+      SLOTS.forEach(s => { const x = score(s, wk); if (x.target && x.hit >= x.target) c[s]++; });
     }
     return c;
   }
